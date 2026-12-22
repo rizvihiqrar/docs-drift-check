@@ -41,7 +41,7 @@ function futureDates(pages, runDate) {
       examined += 1;
       if (fact.iso > runDate) {
         findings.push({
-          id: `future-date-${slug(page.path)}-${fact.line}`,
+          id: `future-date-${slug(page.path)}-${fact.line}-${fact.iso}`,
           check: 'date after the run date',
           summary: `A date after ${runDate} is stated as past or present`,
           evidence: [{ page: page.path, line: fact.line, note: fact.iso, quote: fact.quote }],
@@ -65,16 +65,17 @@ function brokenAnchors(pages) {
       }
       examined += 1;
       if (!target.has(link.anchor)) {
-        const id = `anchor-${slug(link.path)}-${link.anchor}`;
-        if (!found.has(id)) {
-          found.set(id, {
-            id,
+        // Grouped by the real target, not by the id, since two different paths can give the same slug.
+        const key = `${link.path}#${link.anchor}`;
+        if (!found.has(key)) {
+          found.set(key, {
+            id: `anchor-${slug(link.path)}-${link.anchor}`,
             check: 'anchor that does not exist',
             summary: `A link points at #${link.anchor} on ${link.path}, which has no such heading`,
             evidence: [],
           });
         }
-        found.get(id).evidence.push({ page: page.path, line: link.line, note: `#${link.anchor}`, quote: link.quote });
+        found.get(key).evidence.push({ page: page.path, line: link.line, note: `#${link.anchor}`, quote: link.quote });
       }
     }
   }
@@ -121,9 +122,19 @@ export function analyse(rawPages, runDate) {
     runDate,
     pages: pages.map((page) => page.path),
     checks: checks.map(({ name, examined, findings }) => ({ name, examined, findings: findings.length })),
-    findings: checks.flatMap((check) => check.findings),
+    findings: uniqueIds(checks.flatMap((check) => check.findings)),
     watchList: watchList(pages),
   };
+}
+
+// An id is the key in verified.json, so two findings must never share one. A later duplicate gets -2, -3 and so on.
+function uniqueIds(findings) {
+  const seen = new Map();
+  return findings.map((finding) => {
+    const count = (seen.get(finding.id) ?? 0) + 1;
+    seen.set(finding.id, count);
+    return count === 1 ? finding : { ...finding, id: `${finding.id}-${count}` };
+  });
 }
 
 // The part of a run that is safe to publish: short quotes only, never a copy of a page.

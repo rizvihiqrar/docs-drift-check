@@ -5,9 +5,12 @@ const STATUS_LABEL = {
   dismissed: 'Dismissed after checking',
 };
 
+// One cell of a Markdown table: no line break and no bare pipe.
+const cell = (text) => String(text).replace(/\r?\n/g, ' ').replace(/\|/g, '\\|');
+
 function evidenceTable(evidence) {
   const rows = evidence.map(
-    (item) => `| ${item.page} | ${item.line} | ${item.note} | ${item.quote.replace(/\|/g, '\\|')} |`,
+    (item) => `| ${cell(item.page)} | ${item.line} | ${cell(item.note)} | ${cell(item.quote)} |`,
   );
   return ['| Page | Line | What | Quote |', '|---|---:|---|---|', ...rows].join('\n');
 }
@@ -56,7 +59,7 @@ export function renderReport(result, verified = {}, { site = 'the site' } = {}) 
   } else {
     lines.push('| Page | Line | Quote |', '|---|---:|---|');
     for (const item of result.watchList) {
-      lines.push(`| ${item.page} | ${item.line} | ${item.quote.replace(/\|/g, '\\|')} |`);
+      lines.push(`| ${cell(item.page)} | ${item.line} | ${cell(item.quote)} |`);
     }
     lines.push('');
   }

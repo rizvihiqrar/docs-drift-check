@@ -43,6 +43,28 @@ test('a date after the run date is a finding, the run date itself is not', () =>
   assert.equal(result.findings[0].evidence[0].note, '2026-12-23');
 });
 
+test('two future dates on one line are two findings with different ids', () => {
+  const result = analyse([page('/a', 'Released 23 December 2026, updated 30 December 2026.')], '2026-12-22');
+  // The date is part of the id, so an id does not change if the findings come in a different order.
+  assert.deepEqual(
+    result.findings.map((finding) => finding.id),
+    ['future-date-a-1-2026-12-23', 'future-date-a-1-2026-12-30'],
+  );
+});
+
+test('two findings whose ids would match still get different ids', () => {
+  const result = analyse(
+    [
+      page('/x', '[a](/a/b#gone) [b](/a-b#gone)'),
+      page('/a/b', '## Here [#here]'),
+      page('/a-b', '## There [#there]'),
+    ],
+    '2026-12-22',
+  );
+  assert.equal(result.findings.length, 2);
+  assert.equal(new Set(result.findings.map((finding) => finding.id)).size, 2);
+});
+
 test('a link to a heading that does not exist is a finding, one that exists is not', () => {
   const result = analyse(
     [

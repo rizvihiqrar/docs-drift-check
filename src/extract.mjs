@@ -16,17 +16,34 @@ export function shorten(text, max = QUOTE_MAX) {
   return flat.length <= max ? flat : `${flat.slice(0, max - 1).trimEnd()}…`;
 }
 
+// The lines of a page that are prose: fenced code blocks and their fence lines are left out, because code and
+// sample output are not claims the docs make. Line numbers count from 1 on the whole page.
+export function proseLines(text) {
+  const out = [];
+  let inFence = false;
+  text.split('\n').forEach((line, index) => {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      return;
+    }
+    if (!inFence) {
+      out.push({ line: index + 1, text: line });
+    }
+  });
+  return out;
+}
+
 // Splits a page into sentences and keeps the line each one came from (counted from 1).
 export function sentences(text) {
   const out = [];
-  text.split('\n').forEach((line, index) => {
-    if (!line.trim()) {
-      return;
+  for (const { line, text: content } of proseLines(text)) {
+    if (!content.trim()) {
+      continue;
     }
-    for (const part of line.split(/(?<=[.!?])\s+(?=[A-Z`*[(])/)) {
-      out.push({ line: index + 1, text: part });
+    for (const part of content.split(/(?<=[.!?])\s+(?=[A-Z`*[(])/)) {
+      out.push({ line, text: part });
     }
-  });
+  }
   return out;
 }
 
@@ -41,15 +58,9 @@ export function extractSizes(text) {
     const before = sentence.text.slice(0, weighs.index);
     const versions = [...before.matchAll(/\b(\d+\.\d+\.\d+)\b/g)];
     const version = versions.length > 0 ? versions[versions.length - 1][1] : null;
-    let subject = null;
-    let best = -1;
-    for (const word of SUBJECTS) {
-      const at = before.toLowerCase().lastIndexOf(word);
-      if (at > best) {
-        best = at;
-        subject = word;
-      }
-    }
+    // Whole words only, so "JavaScript" and "description" do not count as "script".
+    const named = [...before.matchAll(new RegExp(`\\b(${SUBJECTS.join('|')})s?\\b`, 'gi'))];
+    const subject = named.length > 0 ? named[named.length - 1][1].toLowerCase() : null;
     if (!version || !subject) {
       continue;
     }
@@ -94,7 +105,7 @@ export function extractNotYet(text) {
 // Headings that carry an explicit anchor, written as "## Title [#the-anchor]".
 export function extractAnchors(text) {
   const ids = new Set();
-  for (const line of text.split('\n')) {
+  for (const { text: line } of proseLines(text)) {
     const match = /^#{1,6}\s+.*\[#([A-Za-z0-9_-]+)\]\s*$/.exec(line);
     if (match) {
       ids.add(match[1]);
@@ -106,7 +117,7 @@ export function extractAnchors(text) {
 // Links that point at an anchor, on this page or on another page of the same site.
 export function extractLinks(text, pagePath, origin) {
   const links = [];
-  text.split('\n').forEach((line, index) => {
+  for (const { line: lineNumber, text: line } of proseLines(text)) {
     for (const match of line.matchAll(/\]\(([^)\s]+)\)/g)) {
       const target = match[1];
       let path;
@@ -128,10 +139,10 @@ export function extractLinks(text, pagePath, origin) {
         anchor = url.hash.slice(1);
       }
       if (anchor) {
-        links.push({ line: index + 1, path, anchor, quote: shorten(line.slice(Math.max(0, match.index - 40))) });
+        links.push({ line: lineNumber, path, anchor, quote: shorten(line.slice(Math.max(0, match.index - 40))) });
       }
     }
-  });
+  }
   return links;
 }
 

@@ -33,6 +33,17 @@ test('a pipe inside a quote does not break the table', () => {
   assert.match(renderReport(result), /a \\\| b/);
 });
 
+test('a pipe or a line break in the page, the note or the quote does not break the table', () => {
+  const odd = {
+    ...result,
+    findings: [
+      { id: 'odd', check: 'x', summary: 'Odd', evidence: [{ page: '/a|b', line: 1, note: 'a|b.tsx', quote: 'one\ntwo | three' }] },
+    ],
+  };
+  const row = renderReport(odd).split('\n').find((line) => line.startsWith('| /a'));
+  assert.equal(row, '| /a\\|b | 1 | a\\|b.tsx | one two \\| three |');
+});
+
 test('a run with no findings says so and still lists the checks that ran', () => {
   const clean = { ...result, findings: [], watchList: [], checks: [{ name: 'version drift', examined: 5, findings: 0 }] };
   const report = renderReport(clean);

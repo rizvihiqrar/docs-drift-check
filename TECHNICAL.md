@@ -13,7 +13,7 @@
 
 ## How a run works
 
-1. `fetch` reads each URL of `pages.json` with a plain GET, one every second, and saves the text in `cache/`. It stops before the first request if the list is longer than 25 pages. A page that does not answer 200 is recorded in `cache/index.json` and not saved.
+1. `fetch` reads each URL of `pages.json` with a plain GET, one every second, and saves the text in `cache/`. It stops before the first request if the list is longer than 25 pages. A page that does not answer 200, or that times out (20 seconds) or fails on the network, is recorded in `cache/index.json` with its status or error and is not saved. The run goes on with the next page, and the index is written at the end of every run. A cache file name is the readable address plus a short hash of the whole address, so two addresses never share a file.
 2. `check` loads the cached pages, pulls small facts out of each one (`src/extract.mjs`), compares them across pages (`src/compare.mjs`), and writes two files: `facts/<date>.json` and `reports/<date>.md`.
 3. A person reads each finding on the live page and records the outcome in `reports/verified.json`. The next `check` shows that status in the report.
 
@@ -28,6 +28,8 @@ The request headers are `accept: text/markdown, text/plain;q=0.9` and `user-agen
 | Anchor that does not exist | A link to `#heading` on this page or on another fetched page, where the target page has explicit anchors (written `## Title [#anchor]`) and none matches. | A page with no explicit anchors cannot be checked and is skipped. |
 | Two roots on one page | Code block titles that start with `app/` and others that start with `src/app/` on the same page (the same for `pages/`). | A page that explains both layouts on purpose. |
 
+All checks read prose only: fenced code blocks (and their fence lines) are skipped, because sample code and sample output are not claims the docs make. Only the "two roots" check reads the file names written on code blocks. A subject word such as `script` must be a whole word, so "JavaScript" does not count. Each finding has an id, which is the key in `verified.json`. The id of a date finding includes the date, and an id that would repeat gets `-2`, `-3` and so on.
+
 There is also a watch list. It holds sentences that end in "not ... yet" or say "coming soon". It is a heuristic and not a check: a sentence such as "treat `checking` as a state that is not ready yet" describes a page state, not a missing product, and still appears on it.
 
 ## Files and what is committed
@@ -35,7 +37,7 @@ There is also a watch list. It holds sentences that end in "not ... yet" or say 
 | Path | Committed | What it holds |
 |---|---|---|
 | `src/` | yes | The code. Built-in Node.js modules only. |
-| `test/` | yes | 33 tests on invented pages and on a local test server. |
+| `test/` | yes | 45 tests on invented pages and on a local test server. |
 | `pages.json` | yes | The site name and the list of pages to read. |
 | `cache/` | no | The text of each page as it was read. Ignored by git. |
 | `facts/<date>.json` | yes | Findings, check counts and the watch list. Quotes are cut to 120 characters. |
@@ -59,7 +61,7 @@ Nothing the tool publishes is a copy of a page. A test checks that no quote is l
 |---|---|---|
 | `site` | none | The name shown in the report. |
 | `pages` | none | The URLs to read. At most 25. |
-| `check [YYYY-MM-DD]` | today | The run date that "date after the run date" compares with. |
+| `check [YYYY-MM-DD]` | today, on this machine | The run date that "date after the run date" compares with. It must be a real day written exactly like that, or the run stops with a message. The same goes for `pages.json`: a missing file, broken JSON, a missing site name, an empty list or an address that is not http or https stops the run. |
 
 ## Tests
 
@@ -67,9 +69,9 @@ Nothing the tool publishes is a copy of a page. A test checks that no quote is l
 node --test
 ```
 
-The tests use no real site. The pages in them are invented, and the fetch tests talk to a server started on a free local port. The output of a run on 22 December 2026 is 33 passed, 0 failed.
+The tests use no real site. The pages in them are invented, and the fetch tests talk to a server started on a free local port (or to a port where nothing listens, to test a failed request). The output of a run on 22 December 2026 is 45 passed, 0 failed.
 
-I put nine bugs back one at a time and ran the whole suite for each. All nine were caught.
+I put 17 bugs back one at a time and ran the whole suite for each. All 17 were caught. The first attempt caught 16: a test for the id of a date finding passed with the date left out of the id, because the fallback for repeated ids hid it. The test now checks the exact ids.
 
 | Bug put back | Caught by |
 |---|---|
@@ -82,6 +84,14 @@ I put nine bugs back one at a time and ran the whole suite for each. All nine we
 | One root on its own is reported | the one-root test |
 | Dismissed findings stay in the list | the report test |
 | Quotes are not shortened | the quote tests |
+| One failed page stops the whole run | the unreachable-page test |
+| Cache names can collide | the cache-name test |
+| `script` inside `JavaScript` counts | the whole-word test |
+| Fenced code is read as prose | the fenced-code test |
+| Duplicate finding ids are kept | the id test |
+| Two dates on one line share an id | the exact-id test |
+| A line break is kept inside a table cell | the table-cell test |
+| An impossible date throws the wrong error | the run-date test |
 
 The tests were run on Node.js 22 in a Docker container with only this folder mounted and no tokens, three times in a row after the last change, with the same result each time.
 

@@ -29,6 +29,29 @@ test('the version after the word weighs is not taken as the version of the size'
   assert.equal(fact.version, '1.0.0');
 });
 
+test('script inside another word is not the subject', () => {
+  assert.deepEqual(extractSizes('The JavaScript snippet for 0.1.19 weighs 12 KB.'), []);
+  assert.deepEqual(extractSizes('The description of 0.1.19 weighs 12 KB.'), []);
+  assert.equal(extractSizes('The scripts of version 0.1.19 weigh and the script weighs 12 KB.')[0]?.subject, 'script');
+});
+
+test('dates, links, anchors and not-yet lines inside a fenced code block are ignored, but the block title is read', () => {
+  const text = [
+    '## Real [#real]',
+    '```tsx title="src/app/page.tsx"',
+    '// Released 31 December 2027',
+    '## Fake [#fake]',
+    'See [x](#nowhere) and it is not out yet.',
+    '```',
+    'After the block, 1 January 2026.',
+  ].join('\n');
+  assert.deepEqual(extractDates(text).map((fact) => fact.iso), ['2026-01-01']);
+  assert.deepEqual([...extractAnchors(text)], ['real']);
+  assert.deepEqual(extractLinks(text, '/p', 'https://example.test'), []);
+  assert.deepEqual(extractNotYet(text), []);
+  assert.deepEqual(extractTitles(text), [{ line: 2, path: 'src/app/page.tsx' }]);
+});
+
 test('a size with no version, or with no named subject, is left out', () => {
   assert.deepEqual(extractSizes('The script weighs 10 KB.'), []);
   assert.deepEqual(extractSizes('Version 1.0.0 of the thing weighs 10 KB.'), []);

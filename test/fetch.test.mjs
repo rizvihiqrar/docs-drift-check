@@ -85,6 +85,38 @@ test('a list longer than 25 pages is refused before any request is made', async 
   await assert.rejects(fetchPages(urls, { outDir: tmpdir(), delayMs: 0 }), /limit is 25/);
 });
 
-test('a cache file name is built from the host and the path', () => {
-  assert.equal(cacheName('https://docs.example.test/docs/quickstart/react'), 'docs_example_test_docs_quickstart_react.md');
+test('a cache file name is built from the host and the path, with a short hash of the address', () => {
+  assert.match(cacheName('https://docs.example.test/docs/quickstart/react'), /^docs_example_test_docs_quickstart_react-[0-9a-f]{8}\.md$/);
+});
+
+test('two different addresses never share a cache file, even when their readable parts match', () => {
+  const names = [
+    'https://docs.example.test/docs/a-b',
+    'https://docs.example.test/docs/a/b',
+    'https://docs.example.test/docs/a?page=1',
+    'https://docs.example.test/docs/a?page=2',
+  ].map(cacheName);
+  assert.equal(new Set(names).size, 4);
+  assert.equal(cacheName('https://docs.example.test/docs/a'), cacheName('https://docs.example.test/docs/a'));
+});
+
+test('a page that cannot be reached is recorded, the run goes on, and the index is still written', async () => {
+  const outDir = await mkdtemp(join(tmpdir(), 'drift-'));
+  try {
+    await withServer(
+      (request, response) => response.end('# Works'),
+      async (base) => {
+        // Nothing listens on port 1, so the first request fails with a network error.
+        const index = await fetchPages(['http://127.0.0.1:1/down', `${base}/up`], { outDir, delayMs: 0, timeoutMs: 3000 });
+        assert.equal(index[0].status, 0);
+        assert.equal(index[0].file, null);
+        assert.ok(index[0].error);
+        assert.equal(index[1].status, 200);
+        const saved = JSON.parse(await readFile(join(outDir, 'index.json'), 'utf8'));
+        assert.equal(saved.length, 2);
+      },
+    );
+  } finally {
+    await rm(outDir, { recursive: true, force: true });
+  }
 });

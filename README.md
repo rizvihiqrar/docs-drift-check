@@ -47,7 +47,8 @@ node src/cli.mjs check      # writes facts/<date>.json and reports/<date>.md
 - Each check reports how many items it examined, so an empty result still shows its work.
 - Each finding carries a status: verified by hand, dismissed after checking, or not checked yet.
 - Keeps only short quotes, never a copy of a page. The page cache is not committed.
-- 33 tests on invented pages. Each of nine deliberate bugs was put back once to prove the tests fail.
+- 45 tests on invented pages. Each of 17 deliberate bugs was put back once to prove the tests fail.
+- One page that cannot be reached is recorded and skipped, and the run goes on.
 - No dependencies and no network in CI.
 
 ## Good manners and limits
