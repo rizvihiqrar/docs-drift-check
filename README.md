@@ -2,58 +2,44 @@
 
 # docs-drift-check
 
-A small, read-only tool that reads a product's public docs pages and lists the places where they disagree with each other: one page says the script weighs 937 KB at version 0.1.20, another says 1,036 KB at version 0.1.26. It is for support and documentation people who want a checked list of what to fix, and for anyone who wants to see how a docs set slowly drifts. Every finding in the report was read again on the live page by a person before it was marked verified.
+A read-only tool that compares a product's public docs pages with each other and lists where they contradict, for support and documentation people who want a checked list of what to fix.
 
-**[Technical guide →](TECHNICAL.md)**
+**First run (22 December 2026, tensorpass.app): 12 pages · 4 checks · 2 verified findings.** One page gives 937 KB at version 0.1.20 while another gives 1,036 KB at 0.1.26, and one page mixes `app/` and `src/app/` file paths.
+
+[Technical guide](TECHNICAL.md) · [Sample report](reports/2026-12-22.md)
 
 ## What a run looks like
 
-The first run was on the public docs of tensorpass.app, on 22 December 2026: 12 pages, 4 checks, 2 findings that held up.
+| Check | Items examined | Findings |
+|---|---:|---:|
+| version drift | 3 | 1 |
+| date after the run date | 11 | 0 |
+| anchor that does not exist | 12 | 0 |
+| two roots on one page | 3 | 1 |
 
-```text
-| Check                      | Items examined | Findings |
-|----------------------------|---------------:|---------:|
-| version drift              |              3 |        1 |
-| date after the run date    |             11 |        0 |
-| anchor that does not exist |             12 |        0 |
-| two roots on one page      |              3 |        1 |
-```
+*From [reports/2026-12-22.md](reports/2026-12-22.md). A zero means the check looked and found nothing, not that it was skipped. A person re-read each finding on the live page before it was marked verified.*
 
-*The checks table from [reports/2026-12-22.md](reports/2026-12-22.md). A clean check still shows how many items it looked at, so a zero means "looked and found nothing", not "did not look".*
+## Quick start
 
-## Installation
-
-You need Node.js 22 or later. There is nothing to install: the tool has no dependencies.
+You need Node.js 22 or later. There are no dependencies to install.
 
 ```bash
 git clone https://github.com/rizvihiqrar/docs-drift-check.git
 cd docs-drift-check
-```
-
-## Quick start
-
-List the pages to read in `pages.json`, then:
-
-```bash
-node src/cli.mjs fetch      # reads each page once, one per second
-node src/cli.mjs check      # writes facts/<date>.json and reports/<date>.md
+# put the site name and up to 25 page addresses in pages.json
+node src/cli.mjs fetch
+node src/cli.mjs check
 ```
 
 ## At a glance
 
-- Reads at most 25 public pages, one request a second, with plain GET requests, no cookies and no sign-in.
-- Four checks: a size quoted at different versions, a date after the day of the run, a link to a heading that does not exist, and a page that mixes two folder roots.
-- A watch list of sentences that end in "not ... yet", to look at again later.
-- Each check reports how many items it examined, so an empty result still shows its work.
-- Each finding carries a status: verified by hand, dismissed after checking, or not checked yet.
-- Keeps only short quotes, never a copy of a page. The page cache is not committed.
-- 45 tests on invented pages. Each of 17 deliberate bugs was put back once to prove the tests fail.
-- One page that cannot be reached is recorded and skipped, and the run goes on.
-- No dependencies and no network in CI.
+- **Scope and safety:** plain GET requests with no cookies or sign-in, one request a second, at most 25 pages. A page that cannot be reached is skipped and the run goes on. The page cache is never committed, only short quotes.
+- **Checks:** a size quoted at different versions, a date after the day of the run, a link to a heading that does not exist, and a page that mixes two folder roots. A watch list holds sentences that end in "not ... yet".
+- **Proof:** each check reports how many items it examined. Each finding is marked verified, dismissed or not checked. 45 tests on invented pages, and each of 17 deliberate bugs was caught.
 
-## Good manners and limits
+## Limits
 
-This tool is not affiliated with, or endorsed by, the owners of any site it reads. It reads only pages anyone can open, and it stops at 25 pages. It does not read a site's robots.txt itself, so check the robots.txt and the terms of a site before you point the tool at it. For the first run, I did: the site allowed these pages. A finding is a claim a person should check, not a verdict: read it on the live page before you report it to anyone.
+Not affiliated with or endorsed by the owners of any site it reads. The tool does not read a site's robots.txt itself, so check the robots.txt and terms first (I did for the first run). Treat a finding as a lead to check on the live page, not a verdict.
 
 ## Licence
 
