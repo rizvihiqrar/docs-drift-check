@@ -1,0 +1,16 @@
+{
+  "name": "docs-drift-check",
+  "version": "0.1.0",
+  "description": "Reads a product's public docs pages and lists where they disagree with each other.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "fetch": "node src/cli.mjs fetch",
+    "check": "node src/cli.mjs check",
+    "test": "node --test"
+  }
+}

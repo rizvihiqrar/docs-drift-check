@@ -1,0 +1,12 @@
+{
+  "size-script": {
+    "status": "verified",
+    "note": "Read again on the live pages on 2026-12-22. The Shopify page gives 0.1.20 and 937 KB, and the web-components page gives 0.1.26 and 1,036 KB, measured on 20 December 2026. The Shopify figure is probably out of date. This is a difference between two pages, not a fault in the package. Not reported upstream yet.",
+    "checkedOn": "2026-12-22"
+  },
+  "roots-docs-quickstart-nextjs-app": {
+    "status": "verified",
+    "note": "Read again on the live page on 2026-12-22. The layout step is titled src/app/layout.tsx and the sign-in callback step is titled app/aiconnect/callback/page.tsx. Reported upstream as https://github.com/tensorpass/aiconnect/issues/992. The quickstart was read, not run.",
+    "checkedOn": "2026-12-22"
+  }
+}

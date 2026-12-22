@@ -1,0 +1,117 @@
+{
+  "runDate": "2026-12-22",
+  "pages": [
+    "/docs",
+    "/docs/without-code",
+    "/docs/quickstart/react",
+    "/docs/quickstart/nextjs",
+    "/docs/quickstart/javascript",
+    "/docs/quickstart/wordpress",
+    "/docs/quickstart/shopify",
+    "/docs/quickstart/site-key",
+    "/docs/guides/existing-sdks",
+    "/docs/modules/web-components",
+    "/wallet",
+    "/help"
+  ],
+  "checks": [
+    {
+      "name": "version drift",
+      "examined": 3,
+      "findings": 1
+    },
+    {
+      "name": "date after the run date",
+      "examined": 11,
+      "findings": 0
+    },
+    {
+      "name": "anchor that does not exist",
+      "examined": 12,
+      "findings": 0
+    },
+    {
+      "name": "two roots on one page",
+      "examined": 3,
+      "findings": 1
+    }
+  ],
+  "findings": [
+    {
+      "id": "size-script",
+      "check": "version drift",
+      "summary": "Pages quote a size for the script at different versions",
+      "evidence": [
+        {
+          "page": "/docs/quickstart/shopify",
+          "line": 27,
+          "note": "version 0.1.20, 937 KB",
+          "quote": "pt of an app embed, while the Web Components script of version 0.1.20 weighs 937 KB, or 266 KB compressed."
+        },
+        {
+          "page": "/docs/modules/web-components",
+          "line": 17,
+          "note": "version 0.1.26, 1036 KB",
+          "quote": "Version 0.1.26 of the script weighs 1,036 KB on jsDelivr, or about 297 KB compressed with gzip, measured on 20 December…"
+        }
+      ]
+    },
+    {
+      "id": "roots-docs-quickstart-nextjs-app",
+      "check": "two roots on one page",
+      "summary": "One page puts files under app/ and under src/app/",
+      "evidence": [
+        {
+          "page": "/docs/quickstart/nextjs",
+          "line": 52,
+          "note": "src/app/layout.tsx",
+          "quote": "code block titled src/app/layout.tsx"
+        },
+        {
+          "page": "/docs/quickstart/nextjs",
+          "line": 82,
+          "note": "app/aiconnect/callback/page.tsx",
+          "quote": "code block titled app/aiconnect/callback/page.tsx"
+        },
+        {
+          "page": "/docs/quickstart/nextjs",
+          "line": 93,
+          "note": "app/aiconnect/callback/SignInReturn.tsx",
+          "quote": "code block titled app/aiconnect/callback/SignInReturn.tsx"
+        }
+      ]
+    }
+  ],
+  "watchList": [
+    {
+      "page": "/docs/without-code",
+      "line": 20,
+      "quote": "The plugin is not in the WordPress plugin directory yet."
+    },
+    {
+      "page": "/docs/without-code",
+      "line": 37,
+      "quote": "The [Shopify app](/docs/quickstart/shopify) is not on the Shopify App Store yet."
+    },
+    {
+      "page": "/docs/quickstart/nextjs",
+      "line": 116,
+      "quote": "Render your AI button in every state, so the layout does not move when the state arrives, and treat `checking` as a sta…"
+    },
+    {
+      "page": "/docs/quickstart/wordpress",
+      "line": 10,
+      "quote": "The plugin is not in the WordPress plugin directory yet."
+    },
+    {
+      "page": "/docs/quickstart/shopify",
+      "line": 6,
+      "quote": "The Shopify app is not on the Shopify App Store yet."
+    },
+    {
+      "page": "/docs/guides/existing-sdks",
+      "line": 344,
+      "quote": "AI Wallet 0.1.16 does not pass it on yet."
+    }
+  ]
+}

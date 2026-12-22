@@ -1,0 +1,17 @@
+{
+  "site": "tensorpass.app",
+  "pages": [
+    "https://tensorpass.app/docs",
+    "https://tensorpass.app/docs/without-code",
+    "https://tensorpass.app/docs/quickstart/react",
+    "https://tensorpass.app/docs/quickstart/nextjs",
+    "https://tensorpass.app/docs/quickstart/javascript",
+    "https://tensorpass.app/docs/quickstart/wordpress",
+    "https://tensorpass.app/docs/quickstart/shopify",
+    "https://tensorpass.app/docs/quickstart/site-key",
+    "https://tensorpass.app/docs/guides/existing-sdks",
+    "https://tensorpass.app/docs/modules/web-components",
+    "https://tensorpass.app/wallet",
+    "https://tensorpass.app/help"
+  ]
+}

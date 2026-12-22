@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-labelledby="t d">
+  <title id="t">docs-drift-check</title>
+  <desc id="d">Reads a product's public docs pages and lists where they disagree with each other.</desc>
+  <rect width="1200" height="240" rx="16" fill="#1f2937"/>
+  <rect x="48" y="52" width="10" height="136" rx="5" fill="#f59e0b"/>
+  <text x="84" y="116" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#ffffff">docs-drift-check</text>
+  <text x="84" y="170" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" fill="#e5e7eb">Where do a product's own docs pages disagree with each other?</text>
+</svg>
